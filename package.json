@@ -1,0 +1,64 @@
+{
+  "name": "automated-gaming-mechanics-engine",
+  "version": "0.1.0",
+  "description": "Automation-first gaming DApp using Kwala serverless workflows",
+  "main": "index.js",
+  "scripts": {
+    "compile": "hardhat compile",
+    "test": "hardhat test",
+    "test:coverage": "hardhat coverage",
+    "deploy:sepolia": "hardhat run 3_dev/scripts/deploy.js --network sepolia",
+    "deploy:mumbai": "hardhat run 3_dev/scripts/deploy.js --network mumbai",
+    "verify:sepolia": "hardhat run 3_dev/scripts/verify.js --network sepolia",
+    "verify:mumbai": "hardhat run 3_dev/scripts/verify.js --network mumbai",
+    "test:deployed:sepolia": "hardhat run 3_dev/scripts/test-deployed.js --network sepolia",
+    "test:deployed:mumbai": "hardhat run 3_dev/scripts/test-deployed.js --network mumbai",
+    "test:workflows:sepolia": "hardhat run 3_dev/scripts/test-workflows.js --network sepolia",
+    "test:workflows:mumbai": "hardhat run 3_dev/scripts/test-workflows.js --network mumbai",
+    "demo": "hardhat run 3_dev/scripts/demo.js --network hardhat",
+    "pre-deploy": "hardhat run 3_dev/scripts/pre-deployment-check.js --network hardhat",
+    "pre-deploy:sepolia": "hardhat run 3_dev/scripts/pre-deployment-check.js --network sepolia",
+    "node": "hardhat node",
+    "clean": "hardhat clean",
+    "lint": "solhint '3_dev/contracts/**/*.sol'",
+    "lint:fix": "solhint '3_dev/contracts/**/*.sol' --fix",
+    "format": "prettier --write '3_dev/**/*.{js,sol,md}'",
+    "format:check": "prettier --check '3_dev/**/*.{js,sol,md}'"
+  },
+  "keywords": [
+    "kwala",
+    "gaming",
+    "dapp",
+    "automation",
+    "web3",
+    "blockchain",
+    "ethereum",
+    "polygon",
+    "hackathon",
+    "dorahacks"
+  ],
+  "author": "Solo Developer",
+  "license": "MIT",
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^2.0.0",
+    "@nomiclabs/hardhat-ethers": "^2.2.3",
+    "@nomiclabs/hardhat-etherscan": "^3.1.7",
+    "chai": "^4.3.10",
+    "dotenv": "^16.3.1",
+    "ethers": "^5.7.2",
+    "hardhat": "^2.19.2",
+    "hardhat-gas-reporter": "^1.0.9",
+    "prettier": "^3.1.0",
+    "prettier-plugin-solidity": "^1.2.0",
+    "solhint": "^4.0.0",
+    "solidity-coverage": "^0.8.5"
+  },
+  "dependencies": {
+    "@openzeppelin/contracts": "^5.0.0"
+  },
+  "engines": {
+    "node": ">=16.0.0",
+    "npm": ">=8.0.0"
+  }
+}
+

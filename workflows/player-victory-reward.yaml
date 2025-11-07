@@ -1,0 +1,69 @@
+# Player Victory Reward Workflow
+# Listens for PlayerWonGame events and automatically distributes rewards
+
+name: PlayerVictoryReward
+description: Automatically distribute rewards when a player wins a game
+version: "1.0"
+
+# Trigger: Listen for PlayerWonGame event on Ethereum Sepolia
+trigger:
+  type: on_event
+  chain: ethereum
+  network: sepolia
+  contract: "0x_GAME_CONTRACT_ADDRESS_HERE"  # Replace with deployed GameContract address
+  event: PlayerWonGame
+  filters:
+    - name: player
+      type: address
+    - name: points
+      type: uint256
+
+# Actions: Execute when event is detected
+actions:
+  # Action 1: Distribute token rewards on Polygon Mumbai
+  - id: distribute_tokens
+    type: contract_call
+    chain: polygon
+    network: mumbai
+    contract: "0x_REWARD_CONTRACT_ADDRESS_HERE"  # Replace with deployed RewardContract address
+    function: distributeTokenReward
+    parameters:
+      player: "{{ trigger.player }}"
+      amount: "{{ trigger.points * 100 }}"  # 100 tokens per point
+      reason: "Game Victory"
+    gas_limit: 200000
+
+  # Action 2: Update leaderboard on Ethereum Sepolia
+  - id: update_leaderboard
+    type: contract_call
+    chain: ethereum
+    network: sepolia
+    contract: "0x_LEADERBOARD_CONTRACT_ADDRESS_HERE"  # Replace with deployed LeaderboardContract address
+    function: updatePlayerRank
+    parameters:
+      player: "{{ trigger.player }}"
+      points: "{{ trigger.points }}"
+    gas_limit: 150000
+
+  # Action 3: Log success
+  - id: log_success
+    type: log
+    level: info
+    message: |
+      Player {{ trigger.player }} won with {{ trigger.points }} points!
+      Rewards distributed: {{ trigger.points * 100 }} tokens
+      Leaderboard updated successfully
+
+# Error handling
+error_handling:
+  on_failure: retry
+  max_retries: 3
+  retry_delay: 5000  # 5 seconds
+  notify_on_failure: true
+
+# Monitoring
+monitoring:
+  enabled: true
+  alert_on_failure: true
+  log_level: info
+

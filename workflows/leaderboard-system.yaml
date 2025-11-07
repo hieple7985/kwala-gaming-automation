@@ -1,0 +1,113 @@
+# Leaderboard System Workflow
+# Real-time leaderboard updates with top player bonuses
+
+name: DynamicLeaderboardSystem
+description: Update leaderboard and reward top players automatically
+version: "1.0"
+
+# Trigger: Listen for PlayerWonGame events
+trigger:
+  type: on_event
+  chain: ethereum
+  network: sepolia
+  contract: "0x_GAME_CONTRACT_ADDRESS_HERE"
+  event: PlayerWonGame
+  filters:
+    - name: player
+      type: address
+    - name: points
+      type: uint256
+
+# Actions: Update leaderboard and reward top players
+actions:
+  # Update player rank on Ethereum
+  - id: update_player_rank
+    type: contract_call
+    chain: ethereum
+    network: sepolia
+    contract: "0x_LEADERBOARD_CONTRACT_ADDRESS_HERE"
+    function: updatePlayerRank
+    parameters:
+      player: "{{ trigger.player }}"
+      points: "{{ trigger.points }}"
+    gas_limit: 150000
+
+  # Get player's new rank
+  - id: get_player_rank
+    type: contract_call
+    chain: ethereum
+    network: sepolia
+    contract: "0x_LEADERBOARD_CONTRACT_ADDRESS_HERE"
+    function: getPlayerRank
+    parameters:
+      player: "{{ trigger.player }}"
+    output: player_rank
+    depends_on: update_player_rank
+    gas_limit: 100000
+
+  # Bonus reward for top 10 players
+  - id: top_10_bonus
+    type: contract_call
+    chain: polygon
+    network: mumbai
+    contract: "0x_REWARD_CONTRACT_ADDRESS_HERE"
+    function: distributeTokenReward
+    parameters:
+      player: "{{ trigger.player }}"
+      amount: "5000"
+      reason: "Top 10 Player Bonus"
+    condition: "{{ player_rank <= 10 && player_rank > 1 }}"
+    depends_on: get_player_rank
+    gas_limit: 200000
+
+  # Special reward for #1 player (Champion)
+  - id: champion_tokens
+    type: contract_call
+    chain: polygon
+    network: mumbai
+    contract: "0x_REWARD_CONTRACT_ADDRESS_HERE"
+    function: distributeTokenReward
+    parameters:
+      player: "{{ trigger.player }}"
+      amount: "10000"
+      reason: "Champion - Rank #1"
+    condition: "{{ player_rank == 1 }}"
+    depends_on: get_player_rank
+    gas_limit: 200000
+
+  - id: champion_nft
+    type: contract_call
+    chain: polygon
+    network: mumbai
+    contract: "0x_REWARD_CONTRACT_ADDRESS_HERE"
+    function: mintNFTReward
+    parameters:
+      player: "{{ trigger.player }}"
+      rewardType: "Champion Badge"
+    condition: "{{ player_rank == 1 }}"
+    depends_on: champion_tokens
+    gas_limit: 250000
+
+  # Log leaderboard update
+  - id: log_update
+    type: log
+    level: info
+    message: |
+      Leaderboard updated!
+      Player: {{ trigger.player }}
+      New Rank: {{ player_rank }}
+      Points: {{ trigger.points }}
+
+# Error handling
+error_handling:
+  on_failure: retry
+  max_retries: 3
+  retry_delay: 5000
+  notify_on_failure: true
+
+# Monitoring
+monitoring:
+  enabled: true
+  alert_on_failure: true
+  log_level: info
+

@@ -1,0 +1,41 @@
+# Dependencies
+node_modules/
+package-lock.json
+
+# Environment
+.env
+.env.local
+
+# Build artifacts
+artifacts/
+cache/
+coverage/
+coverage.json
+
+# Hardhat
+typechain/
+typechain-types/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+
+# Deployment
+deployments/local/
+deployments/hardhat/
+
+# Misc
+.cache/
+dist/
+build/

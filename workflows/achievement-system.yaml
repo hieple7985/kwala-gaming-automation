@@ -1,0 +1,155 @@
+# Achievement System Workflow
+# Progressive achievement rewards based on player wins
+
+name: AchievementUnlockSystem
+description: Automatically reward players for reaching achievement milestones
+version: "1.0"
+
+# Trigger: Listen for PlayerWonGame events
+trigger:
+  type: on_event
+  chain: ethereum
+  network: sepolia
+  contract: "0x_GAME_CONTRACT_ADDRESS_HERE"
+  event: PlayerWonGame
+  filters:
+    - name: player
+      type: address
+    - name: points
+      type: uint256
+
+# Actions: Check achievements and distribute rewards
+actions:
+  # Get player's total wins
+  - id: get_player_stats
+    type: contract_call
+    chain: ethereum
+    network: sepolia
+    contract: "0x_GAME_CONTRACT_ADDRESS_HERE"
+    function: getPlayerStats
+    parameters:
+      player: "{{ trigger.player }}"
+    output: player_stats
+    gas_limit: 100000
+
+  # Bronze Achievement (10 wins) - 1,000 tokens
+  - id: bronze_achievement
+    type: contract_call
+    chain: polygon
+    network: mumbai
+    contract: "0x_REWARD_CONTRACT_ADDRESS_HERE"
+    function: distributeTokenReward
+    parameters:
+      player: "{{ trigger.player }}"
+      amount: "1000"
+      reason: "Bronze Achievement - 10 Wins"
+    condition: "{{ player_stats.totalWins == 10 }}"
+    depends_on: get_player_stats
+    gas_limit: 200000
+
+  # Silver Achievement (50 wins) - 5,000 tokens + NFT
+  - id: silver_tokens
+    type: contract_call
+    chain: polygon
+    network: mumbai
+    contract: "0x_REWARD_CONTRACT_ADDRESS_HERE"
+    function: distributeTokenReward
+    parameters:
+      player: "{{ trigger.player }}"
+      amount: "5000"
+      reason: "Silver Achievement - 50 Wins"
+    condition: "{{ player_stats.totalWins == 50 }}"
+    depends_on: get_player_stats
+    gas_limit: 200000
+
+  - id: silver_nft
+    type: contract_call
+    chain: polygon
+    network: mumbai
+    contract: "0x_REWARD_CONTRACT_ADDRESS_HERE"
+    function: mintNFTReward
+    parameters:
+      player: "{{ trigger.player }}"
+      rewardType: "Silver Achievement Badge"
+    condition: "{{ player_stats.totalWins == 50 }}"
+    depends_on: silver_tokens
+    gas_limit: 250000
+
+  # Gold Achievement (100 wins) - 10,000 tokens + Rare NFT
+  - id: gold_tokens
+    type: contract_call
+    chain: polygon
+    network: mumbai
+    contract: "0x_REWARD_CONTRACT_ADDRESS_HERE"
+    function: distributeTokenReward
+    parameters:
+      player: "{{ trigger.player }}"
+      amount: "10000"
+      reason: "Gold Achievement - 100 Wins"
+    condition: "{{ player_stats.totalWins == 100 }}"
+    depends_on: get_player_stats
+    gas_limit: 200000
+
+  - id: gold_nft
+    type: contract_call
+    chain: polygon
+    network: mumbai
+    contract: "0x_REWARD_CONTRACT_ADDRESS_HERE"
+    function: mintNFTReward
+    parameters:
+      player: "{{ trigger.player }}"
+      rewardType: "Gold Achievement Badge"
+    condition: "{{ player_stats.totalWins == 100 }}"
+    depends_on: gold_tokens
+    gas_limit: 250000
+
+  # Platinum Achievement (500 wins) - 50,000 tokens + Legendary NFT
+  - id: platinum_tokens
+    type: contract_call
+    chain: polygon
+    network: mumbai
+    contract: "0x_REWARD_CONTRACT_ADDRESS_HERE"
+    function: distributeTokenReward
+    parameters:
+      player: "{{ trigger.player }}"
+      amount: "50000"
+      reason: "Platinum Achievement - 500 Wins"
+    condition: "{{ player_stats.totalWins == 500 }}"
+    depends_on: get_player_stats
+    gas_limit: 200000
+
+  - id: platinum_nft
+    type: contract_call
+    chain: polygon
+    network: mumbai
+    contract: "0x_REWARD_CONTRACT_ADDRESS_HERE"
+    function: mintNFTReward
+    parameters:
+      player: "{{ trigger.player }}"
+      rewardType: "Legendary Platinum Badge"
+    condition: "{{ player_stats.totalWins == 500 }}"
+    depends_on: platinum_tokens
+    gas_limit: 250000
+
+  # Log achievement unlock
+  - id: log_achievement
+    type: log
+    level: info
+    message: |
+      Achievement unlocked for {{ trigger.player }}!
+      Total wins: {{ player_stats.totalWins }}
+      Latest points: {{ trigger.points }}
+
+# Error handling
+error_handling:
+  on_failure: retry
+  max_retries: 3
+  retry_delay: 5000
+  notify_on_failure: true
+
+# Monitoring
+monitoring:
+  enabled: true
+  alert_on_failure: true
+  log_level: info
+

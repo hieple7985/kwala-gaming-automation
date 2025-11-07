@@ -1,0 +1,116 @@
+# Quest Completion Workflow
+# Reward players for completing quests with bonus for completing all daily quests
+
+name: QuestCompletionRewards
+description: Distribute quest rewards and bonus for completing all daily quests
+version: "1.0"
+
+# Trigger: Listen for QuestCompleted events
+trigger:
+  type: on_event
+  chain: ethereum
+  network: sepolia
+  contract: "0x_GAME_CONTRACT_ADDRESS_HERE"
+  event: QuestCompleted
+  filters:
+    - name: player
+      type: address
+    - name: questId
+      type: uint256
+    - name: reward
+      type: uint256
+
+# Actions: Distribute quest rewards and check for completion bonus
+actions:
+  # Distribute quest reward tokens
+  - id: distribute_quest_reward
+    type: contract_call
+    chain: polygon
+    network: mumbai
+    contract: "0x_REWARD_CONTRACT_ADDRESS_HERE"
+    function: distributeTokenReward
+    parameters:
+      player: "{{ trigger.player }}"
+      amount: "{{ trigger.reward }}"
+      reason: "Quest #{{ trigger.questId }} Completed"
+    gas_limit: 200000
+
+  # Update leaderboard with quest points
+  - id: update_leaderboard
+    type: contract_call
+    chain: ethereum
+    network: sepolia
+    contract: "0x_LEADERBOARD_CONTRACT_ADDRESS_HERE"
+    function: updatePlayerRank
+    parameters:
+      player: "{{ trigger.player }}"
+      points: "{{ trigger.reward / 100 }}"
+    depends_on: distribute_quest_reward
+    gas_limit: 150000
+
+  # Check if player completed all daily quests
+  - id: check_all_quests_complete
+    type: contract_call
+    chain: ethereum
+    network: sepolia
+    contract: "0x_GAME_CONTRACT_ADDRESS_HERE"
+    function: hasCompletedAllDailyQuests
+    parameters:
+      player: "{{ trigger.player }}"
+    output: all_quests_complete
+    depends_on: update_leaderboard
+    gas_limit: 100000
+
+  # Bonus tokens for completing all daily quests
+  - id: all_quests_bonus_tokens
+    type: contract_call
+    chain: polygon
+    network: mumbai
+    contract: "0x_REWARD_CONTRACT_ADDRESS_HERE"
+    function: distributeTokenReward
+    parameters:
+      player: "{{ trigger.player }}"
+      amount: "2000"
+      reason: "All Daily Quests Completed Bonus"
+    condition: "{{ all_quests_complete == true }}"
+    depends_on: check_all_quests_complete
+    gas_limit: 200000
+
+  # Bonus NFT for completing all daily quests
+  - id: all_quests_bonus_nft
+    type: contract_call
+    chain: polygon
+    network: mumbai
+    contract: "0x_REWARD_CONTRACT_ADDRESS_HERE"
+    function: mintNFTReward
+    parameters:
+      player: "{{ trigger.player }}"
+      rewardType: "Daily Quest Master Badge"
+    condition: "{{ all_quests_complete == true }}"
+    depends_on: all_quests_bonus_tokens
+    gas_limit: 250000
+
+  # Log quest completion
+  - id: log_quest_completion
+    type: log
+    level: info
+    message: |
+      Quest completed!
+      Player: {{ trigger.player }}
+      Quest ID: {{ trigger.questId }}
+      Reward: {{ trigger.reward }} tokens
+      All Daily Quests Complete: {{ all_quests_complete }}
+
+# Error handling
+error_handling:
+  on_failure: retry
+  max_retries: 3
+  retry_delay: 5000
+  notify_on_failure: true
+
+# Monitoring
+monitoring:
+  enabled: true
+  alert_on_failure: true
+  log_level: info
+
