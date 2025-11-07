@@ -2,6 +2,15 @@
 
 Serverless gaming automation using Kwala workflows for event-driven game mechanics.
 
+## 🚀 Live Deployment
+
+**Network:** Sepolia Testnet
+
+**Contracts:**
+- GameContract: [`0xF118Ce0EC1370879D48c4d20e2654904e63c34fD`](https://sepolia.etherscan.io/address/0xF118Ce0EC1370879D48c4d20e2654904e63c34fD)
+- LeaderboardContract: [`0x9f0b44f152EdDFB99f0206D2E7E390b5ED69372b`](https://sepolia.etherscan.io/address/0x9f0b44f152EdDFB99f0206D2E7E390b5ED69372b)
+- RewardContract: [`0xC51D76BaD946a13428d4425FE07F3fbc23Af603D`](https://sepolia.etherscan.io/address/0xC51D76BaD946a13428d4425FE07F3fbc23Af603D)
+
 ## Overview
 
 This project implements automated gaming mechanics using Kwala's serverless workflow platform. It handles reward distribution, leaderboard updates, and achievement tracking without backend infrastructure.

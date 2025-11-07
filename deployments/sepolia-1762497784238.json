@@ -1,0 +1,10 @@
+{
+  "network": "sepolia",
+  "deployer": "0x0bb37A89207bf524b9d482624971B8A5EE08Da85",
+  "timestamp": "2025-11-07T06:43:04.238Z",
+  "contracts": {
+    "GameContract": "0xF118Ce0EC1370879D48c4d20e2654904e63c34fD",
+    "LeaderboardContract": "0x9f0b44f152EdDFB99f0206D2E7E390b5ED69372b",
+    "RewardContract": "0xC51D76BaD946a13428d4425FE07F3fbc23Af603D"
+  }
+}

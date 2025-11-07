@@ -67,8 +67,8 @@ module.exports = {
   },
   
   paths: {
-    sources: "./3_dev/contracts",
-    tests: "./3_dev/test",
+    sources: "./contracts",
+    tests: "./test",
     cache: "./cache",
     artifacts: "./artifacts",
   },
