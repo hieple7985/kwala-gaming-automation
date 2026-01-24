@@ -4,6 +4,10 @@ Serverless gaming automation using Kwala workflows for event-driven game mechani
 
 ## 🚀 Live Deployment
 
+**Landing Page:** https://kwala-gaming-automation-kn1mcnwtv-hles-projects.vercel.app
+
+**Demo Video:** https://www.youtube.com/watch?v=dKxZtkzhK1k
+
 **Network:** Sepolia Testnet
 
 **Contracts:**

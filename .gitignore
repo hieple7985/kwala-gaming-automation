@@ -39,3 +39,4 @@ deployments/hardhat/
 .cache/
 dist/
 build/
+.vercel
